@@ -256,6 +256,63 @@ public struct GitHubAppManifest: Codable, Sendable, Hashable {
         )
     }
 
+    /// The App a self-hosted Homerun service needs to run GitHub Actions jobs on its owners' Macs.
+    ///
+    /// - `organization_self_hosted_runners: write` — register just-in-time runners in a runner
+    ///   group, read whether one is busy, remove it, and read the group's public-repository setting.
+    /// - `administration: write` — the same for repository-level runners (personal accounts have
+    ///   no runner groups; GitHub files repository runners under Administration).
+    /// - `actions: read` — queued jobs and the `workflow_job` webhook.
+    /// - `actions_variables` and `organization_actions_variables: write` — the optional
+    ///   `vars.X || 'ubuntu-24.04'` routing variable, which the service flips back when a Mac goes
+    ///   silent.
+    /// - `members: read` — whether the person signing in from a Mac administers the organization.
+    /// - `metadata: read` — mandatory; also repository visibility, for refusing public repositories.
+    /// - `workflow_job` events — a queued job reaches the Mac without polling.
+    /// - Private (`public: false`): each owner creates their own App; nobody shares one.
+    ///
+    /// GitHub's manifest has no setting for the device flow, which Macs sign in with: after creating
+    /// the App, tick *Enable Device Flow* on its settings page.
+    ///
+    /// - Parameters:
+    ///   - name: The App's name, unique across GitHub.
+    ///   - url: The service's homepage.
+    ///   - webhookURL: Where the service receives webhooks.
+    ///   - redirectURL: Where the service exchanges the manifest code.
+    ///   - setupURL: Where the service completes an installation, or `nil` for none.
+    ///   - description: A description shown on the App's page.
+    /// - Returns: The manifest.
+    public static func homerunRunner(
+        name: String,
+        url: URL,
+        webhookURL: URL,
+        redirectURL: URL,
+        setupURL: URL? = nil,
+        description: String? = "Runs this account's GitHub Actions jobs on its own Macs with Homerun."
+    ) -> GitHubAppManifest {
+        GitHubAppManifest(
+            name: name,
+            url: url,
+            description: description,
+            hookAttributes: HookAttributes(url: webhookURL, active: true),
+            redirectURL: redirectURL,
+            setupURL: setupURL,
+            isPublic: false,
+            defaultPermissions: [
+                "organization_self_hosted_runners": .write,
+                "administration": .write,
+                "actions": .read,
+                "actions_variables": .write,
+                "organization_actions_variables": .write,
+                "members": .read,
+                "metadata": .read,
+            ],
+            defaultEvents: ["workflow_job"],
+            requestOAuthOnInstall: false,
+            setupOnUpdate: setupURL == nil ? nil : true
+        )
+    }
+
     /// Encodes the manifest as the compact, key-sorted JSON GitHub's form expects.
     ///
     /// - Returns: The JSON string.
