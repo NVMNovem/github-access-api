@@ -68,6 +68,35 @@ struct GitHubAppManifestTests {
         #expect(!serverManager.defaultPermissions.values.contains { $0 != .read })
     }
 
+    @Test("The Homerun runner preset asks for exactly the runner, variable and member permissions")
+    func homerunRunnerPreset() throws {
+        let manifest = GitHubAppManifest.homerunRunner(
+            name: "Homerun (Funico)",
+            url: URL(string: "https://homerun.example.com")!,
+            webhookURL: URL(string: "https://homerun.example.com/github/webhook")!,
+            redirectURL: URL(string: "https://homerun.example.com/github/manifest/callback")!,
+            setupURL: URL(string: "https://homerun.example.com/github/installed")!
+        )
+        let object = try jsonObject(manifest)
+
+        #expect(object["default_permissions"] as? [String: String] == [
+            "organization_self_hosted_runners": "write",
+            "administration": "write",
+            "actions": "read",
+            "actions_variables": "write",
+            "organization_actions_variables": "write",
+            "members": "read",
+            "metadata": "read",
+        ])
+        #expect(object["default_events"] as? [String] == ["workflow_job"])
+        #expect(object["public"] as? Bool == false)
+        #expect(object["request_oauth_on_install"] as? Bool == false)
+        #expect(object["setup_on_update"] as? Bool == true)
+        // Nothing that reads or writes code.
+        #expect(manifest.defaultPermissions["contents"] == nil)
+        #expect(manifest.defaultPermissions["workflows"] == nil)
+    }
+
     @Test("Without a setup URL the preset leaves setup_on_update out")
     func presetWithoutSetupURL() throws {
         let manifest = GitHubAppManifest.serverManager(
