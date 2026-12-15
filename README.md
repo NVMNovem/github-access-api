@@ -142,6 +142,12 @@ print(registration.url)                 // https://github.com/organizations/funi
 print(registration.formURLEncodedBody)  // manifest=%7B%22default_events%22…
 ```
 
+The `homerunRunner` preset is the App a self-hosted Homerun service needs: self-hosted runners
+(organization) and administration (repository) to register just-in-time runners, `actions: read`,
+the Actions variables, `members: read` for admin checks, and `workflow_job` events. GitHub's
+manifest cannot turn on the device flow; tick *Enable Device Flow* on the App's settings page after
+creating it.
+
 GitHub then redirects to `redirectURL` with a `code`, which the server exchanges with
 `POST /app-manifests/{code}/conversions`. The answer decodes as `GitHubAppManifestConversion` and
 **carries the App's private key, client secret and webhook secret** — hand it straight to a secret
