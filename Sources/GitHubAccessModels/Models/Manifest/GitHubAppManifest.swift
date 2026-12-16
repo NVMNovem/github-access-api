@@ -262,7 +262,8 @@ public struct GitHubAppManifest: Codable, Sendable, Hashable {
     ///   group, read whether one is busy, remove it, and read the group's public-repository setting.
     /// - `administration: write` — the same for repository-level runners (personal accounts have
     ///   no runner groups; GitHub files repository runners under Administration).
-    /// - `actions: read` — queued jobs and the `workflow_job` webhook.
+    /// - `actions: write` — queued jobs and the `workflow_job` webhook; write to cancel and re-run
+    ///   jobs that wait for a Mac that went silent (the Homerun watchdog).
     /// - `actions_variables` and `organization_actions_variables: write` — the optional
     ///   `vars.X || 'ubuntu-24.04'` routing variable, which the service flips back when a Mac goes
     ///   silent.
@@ -301,7 +302,8 @@ public struct GitHubAppManifest: Codable, Sendable, Hashable {
             defaultPermissions: [
                 "organization_self_hosted_runners": .write,
                 "administration": .write,
-                "actions": .read,
+                // Write: the watchdog cancels and re-runs jobs that wait for a Mac that went silent.
+                "actions": .write,
                 "actions_variables": .write,
                 "organization_actions_variables": .write,
                 "members": .read,

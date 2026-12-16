@@ -82,7 +82,7 @@ struct GitHubAppManifestTests {
         #expect(object["default_permissions"] as? [String: String] == [
             "organization_self_hosted_runners": "write",
             "administration": "write",
-            "actions": "read",
+            "actions": "write",
             "actions_variables": "write",
             "organization_actions_variables": "write",
             "members": "read",

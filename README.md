@@ -143,7 +143,7 @@ print(registration.formURLEncodedBody)  // manifest=%7B%22default_events%22…
 ```
 
 The `homerunRunner` preset is the App a self-hosted Homerun service needs: self-hosted runners
-(organization) and administration (repository) to register just-in-time runners, `actions: read`,
+(organization) and administration (repository) to register just-in-time runners, `actions: write` (queued jobs, and cancelling and re-running jobs stuck on a silent Mac),
 the Actions variables, `members: read` for admin checks, and `workflow_job` events. GitHub's
 manifest cannot turn on the device flow; tick *Enable Device Flow* on the App's settings page after
 creating it.
